@@ -14,9 +14,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ScanLotes">
   <meta name="format-detection" content="telephone=no">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 
   <link rel="stylesheet" href="./styles.css">
 
@@ -102,7 +102,7 @@
               </span>
             </button>
 
-            <button id="heroGalleryBtn" class="btn btn-secondary btn-hero" type="button">
+            <label id="heroGalleryBtn" class="btn btn-secondary btn-hero" for="galleryInput" role="button" tabindex="0">
               <span class="btn-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="5" width="14" height="14" rx="2.5"/>
@@ -115,7 +115,7 @@
                 <span class="btn-title">Importar da Galeria</span>
                 <span class="btn-desc">Selecionar várias imagens</span>
               </span>
-            </button>
+            </label>
           </div>
         </div>
       </section>
@@ -131,14 +131,14 @@
               </svg>
               <span>Captura Rápida</span>
             </button>
-            <button id="quickGalleryBtn" class="btn btn-secondary btn-compact" type="button">
+            <label id="quickGalleryBtn" class="btn btn-secondary btn-compact" for="galleryInput" role="button" tabindex="0">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="5" width="14" height="14" rx="2.5"/>
                 <path d="m17 14-3.4-3.4a1.2 1.2 0 0 0-1.7 0L5.5 17"/>
                 <path d="M17 8h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2"/>
               </svg>
               <span>Galeria</span>
-            </button>
+            </label>
           </div>
           <p class="reorder-hint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -153,14 +153,13 @@
         <div id="pagesGrid" class="pages-grid" role="list" aria-label="Miniaturas das páginas capturadas"></div>
       </section>
 
-      <!-- Hidden Multi-File Input -->
+      <!-- Visually-hidden Multi-File Input (not display:none for reliable iOS Safari PWA triggering) -->
       <input
         id="galleryInput"
+        class="visually-hidden-input"
         type="file"
         accept="image/*"
         multiple
-        hidden
-        aria-hidden="true"
       >
     </main>
 
@@ -437,6 +436,6 @@
   <!-- Discreet Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script defer src="./app.js"></script>
 </body>
 </html>

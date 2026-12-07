@@ -79,6 +79,21 @@ body.no-scroll {
   border: 0;
 }
 
+.visually-hidden-input {
+  position: fixed;
+  top: -100px;
+  left: -100px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+button,
+label[role="button"] {
+  touch-action: manipulation;
+}
+
 .glass-surface {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(22px) saturate(160%);

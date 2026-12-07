@@ -1,20 +1,15 @@
-const CACHE_NAME = 'scanlotes-pwa-v1';
+const CACHE_NAME = 'scanlotes-pwa-v2';
 
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
+  './app.js',
   './manifest.json',
-  './icons/icon.svg',
-  './icons/apple-touch-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './js/app.js',
-  './js/db.js',
-  './js/image-processor.js',
-  './js/pdf-service.js',
-  './js/camera.js',
-  './js/drag-reorder.js'
+  './icon.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 const EXTERNAL_ASSETS = [
@@ -24,7 +19,7 @@ const EXTERNAL_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(APP_SHELL);
+      await Promise.allSettled(APP_SHELL.map((url) => cache.add(url)));
       await Promise.allSettled(
         EXTERNAL_ASSETS.map((url) =>
           fetch(url, { mode: 'cors' }).then((res) => {
