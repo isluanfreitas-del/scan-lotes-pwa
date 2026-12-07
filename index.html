@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>ScanLotes — Digitalização Rápida</title>
+  <meta name="description" content="Digitalização rápida em lotes sequenciais de documentos e geração local de PDF comprimido.">
+
+  <!-- PWA & iOS Web App Meta Tags -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#ECEEF1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ScanLotes">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- pdf-lib via CDN for 100% local PDF generation -->
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Glass Header -->
+    <header class="top-bar glass-surface" role="banner">
+      <div class="top-bar-inner">
+        <div class="batch-field-wrap">
+          <span class="batch-label-tag" aria-hidden="true">LOTE</span>
+          <label for="batchNameInput" class="sr-only">Identificador do lote atual</label>
+          <input
+            id="batchNameInput"
+            class="batch-name-input"
+            type="text"
+            value="Lote_01"
+            maxlength="48"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+            aria-label="Identificador editável do lote atual"
+          >
+          <span class="batch-edit-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </span>
+        </div>
+
+        <button
+          id="historyBtn"
+          class="icon-pill-btn"
+          type="button"
+          aria-label="Ver histórico de lotes enviados hoje"
+          title="Histórico do dia"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span class="icon-pill-label">Histórico</span>
+          <span id="historyCountBadge" class="count-dot" hidden>0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content" role="main">
+      <!-- Clean Initial Empty State -->
+      <section id="emptyState" class="empty-state" aria-label="Início da digitalização">
+        <div class="empty-card glass-surface">
+          <div class="empty-emblem" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 9H11a4 4 0 0 0-4 4v4"/>
+              <path d="M33 9h4a4 4 0 0 1 4 4v4"/>
+              <path d="M15 39H11a4 4 0 0 1-4-4v-4"/>
+              <path d="M33 39h4a4 4 0 0 0 4-4v-4"/>
+              <rect x="14" y="13" width="20" height="22" rx="3" fill="currentColor" fill-opacity="0.06"/>
+              <line x1="18" y1="20" x2="27" y2="20"/>
+              <line x1="18" y1="25" x2="30" y2="25"/>
+              <line x1="18" y1="30" x2="25" y2="30"/>
+            </svg>
+          </div>
+          <h1 class="empty-title">Digitalização em Lote</h1>
+          <p class="empty-subtitle">Capture páginas em sequência ou importe fotos para gerar um PDF leve no aparelho.</p>
+
+          <div class="hero-actions">
+            <button id="heroCameraBtn" class="btn btn-primary btn-hero" type="button">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
+                  <circle cx="12" cy="13" r="3.5"/>
+                </svg>
+              </span>
+              <span class="btn-copy">
+                <span class="btn-title">Captura Rápida</span>
+                <span class="btn-desc">Câmera contínua sem pausas</span>
+              </span>
+            </button>
+
+            <button id="heroGalleryBtn" class="btn btn-secondary btn-hero" type="button">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="14" height="14" rx="2.5"/>
+                  <circle cx="8" cy="10" r="1.4"/>
+                  <path d="m17 14-3.4-3.4a1.2 1.2 0 0 0-1.7 0L5.5 17"/>
+                  <path d="M17 8h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2"/>
+                </svg>
+              </span>
+              <span class="btn-copy">
+                <span class="btn-title">Importar da Galeria</span>
+                <span class="btn-desc">Selecionar várias imagens</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Batch Grid Section -->
+      <section id="gridSection" class="grid-section" hidden aria-label="Páginas do lote atual">
+        <div class="workspace-toolbar">
+          <div class="quick-add-group">
+            <button id="quickCameraBtn" class="btn btn-primary btn-compact" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
+                <circle cx="12" cy="13" r="3.5"/>
+              </svg>
+              <span>Captura Rápida</span>
+            </button>
+            <button id="quickGalleryBtn" class="btn btn-secondary btn-compact" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="14" height="14" rx="2.5"/>
+                <path d="m17 14-3.4-3.4a1.2 1.2 0 0 0-1.7 0L5.5 17"/>
+                <path d="M17 8h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2"/>
+              </svg>
+              <span>Galeria</span>
+            </button>
+          </div>
+          <p class="reorder-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/>
+              <circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/>
+              <circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>
+            </svg>
+            <span>Arraste para reordenar</span>
+          </p>
+        </div>
+
+        <div id="pagesGrid" class="pages-grid" role="list" aria-label="Miniaturas das páginas capturadas"></div>
+      </section>
+
+      <!-- Hidden Multi-File Input -->
+      <input
+        id="galleryInput"
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        aria-hidden="true"
+      >
+    </main>
+
+    <!-- Fixed Bottom Glass Dock -->
+    <footer class="bottom-dock glass-surface" role="contentinfo">
+      <div class="bottom-dock-inner">
+        <div class="dock-meta-row">
+          <div class="page-counter-wrap">
+            <span id="pageCountText" class="page-count-text">0 páginas</span>
+            <span id="processingPill" class="processing-pill" hidden>
+              <span class="mini-spinner" aria-hidden="true"></span>
+              <span id="processingPillText">Processando…</span>
+            </span>
+          </div>
+          <span class="profile-meta-label">Compressão do PDF</span>
+        </div>
+
+        <!-- Compression Profile Cards -->
+        <div class="compression-cards" role="radiogroup" aria-label="Perfil de compressão do PDF">
+          <button
+            class="compression-card"
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-profile="alto"
+          >
+            <span class="card-head">
+              <span class="card-name">Alto</span>
+              <span class="card-tag">P&amp;B</span>
+            </span>
+            <span class="card-spec">1500px · 62%</span>
+            <span class="card-size" data-size-for="alto">0,00 MB</span>
+          </button>
+
+          <button
+            class="compression-card is-selected"
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-profile="basico"
+          >
+            <span class="card-head">
+              <span class="card-name">Básico</span>
+              <span class="card-tag">Cor</span>
+            </span>
+            <span class="card-spec">1800px · 72%</span>
+            <span class="card-size" data-size-for="basico">0,00 MB</span>
+          </button>
+
+          <button
+            class="compression-card"
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-profile="baixo"
+          >
+            <span class="card-head">
+              <span class="card-name">Baixo</span>
+              <span class="card-tag">Cor</span>
+            </span>
+            <span class="card-spec">2200px · 82%</span>
+            <span class="card-size" data-size-for="baixo">0,00 MB</span>
+          </button>
+        </div>
+
+        <button id="generatePdfBtn" class="btn btn-primary btn-generate" type="button" disabled>
+          <span id="generateBtnIcon" class="btn-icon-inline" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"/>
+              <path d="m7 8 5-5 5 5"/>
+              <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+            </svg>
+          </span>
+          <span id="generateBtnSpinner" class="btn-spinner" hidden aria-hidden="true"></span>
+          <span id="generateBtnLabel">Gerar e Compartilhar PDF</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Fullscreen Continuous Camera Overlay -->
+  <div id="cameraOverlay" class="camera-overlay" hidden role="dialog" aria-modal="true" aria-label="Captura rápida contínua">
+    <video id="cameraVideo" class="camera-video" autoplay playsinline webkit-playsinline muted></video>
+
+    <!-- Subtle framing guide -->
+    <div class="camera-guides" aria-hidden="true">
+      <span class="guide-corner tl"></span>
+      <span class="guide-corner tr"></span>
+      <span class="guide-corner bl"></span>
+      <span class="guide-corner br"></span>
+    </div>
+
+    <!-- Instant shutter flash feedback -->
+    <div id="shutterFlash" class="shutter-flash" aria-hidden="true"></div>
+
+    <!-- Top camera HUD -->
+    <div class="camera-top-hud">
+      <button id="cameraCloseBtn" class="camera-hud-btn" type="button" aria-label="Fechar câmera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+
+      <div id="cameraCounterPill" class="camera-counter-pill" aria-live="polite">
+        <span id="cameraBatchTag" class="camera-batch-tag">Lote_01</span>
+        <span class="camera-dot" aria-hidden="true"></span>
+        <span id="cameraPageCount">0 páginas</span>
+      </div>
+
+      <button id="cameraTorchBtn" class="camera-hud-btn" type="button" aria-label="Alternar lanterna" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Camera error panel (if camera unavailable/denied) -->
+    <div id="cameraErrorBox" class="camera-error-box" hidden>
+      <div class="camera-error-card">
+        <p id="cameraErrorMessage" class="camera-error-message">Não foi possível acessar a câmera traseira.</p>
+        <div class="camera-error-actions">
+          <button id="cameraRetryBtn" class="btn btn-primary btn-compact" type="button">Tentar novamente</button>
+          <button id="cameraFallbackGalleryBtn" class="btn btn-secondary btn-compact" type="button">Importar da Galeria</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom camera controls -->
+    <div class="camera-bottom-hud">
+      <div class="camera-thumb-slot">
+        <div id="cameraLastThumbWrap" class="camera-last-thumb" hidden>
+          <img id="cameraLastThumbImg" alt="Última página capturada">
+          <span id="cameraLastThumbNum" class="camera-last-thumb-num">1</span>
+        </div>
+      </div>
+
+      <button id="shutterBtn" class="shutter-btn" type="button" aria-label="Capturar página">
+        <span class="shutter-ring">
+          <span class="shutter-core"></span>
+        </span>
+      </button>
+
+      <div class="camera-done-slot">
+        <button id="cameraDoneBtn" class="camera-done-btn" type="button">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-Export Modal: Keep Batch vs Start Next Batch -->
+  <div id="postExportModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="postExportTitle">
+    <div class="modal-card glass-surface">
+      <div class="modal-icon-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2 id="postExportTitle" class="modal-title">PDF gerado com sucesso</h2>
+      <p id="postExportSummary" class="modal-subtitle">Lote_01_2026-12-07.pdf · 0 páginas</p>
+
+      <div class="modal-actions-stack">
+        <button id="startNextBatchBtn" class="btn btn-primary btn-modal" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Iniciar Próximo Lote</span>
+        </button>
+
+        <button id="keepCurrentBatchBtn" class="btn btn-secondary btn-modal" type="button">
+          <span>Manter Lote Atual</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ready-to-Share Modal (iOS fresh user gesture fallback for very large batches) -->
+  <div id="shareReadyModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="shareReadyTitle">
+    <div class="modal-card glass-surface">
+      <div class="modal-icon-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"/>
+          <path d="m7 8 5-5 5 5"/>
+          <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+        </svg>
+      </div>
+      <h2 id="shareReadyTitle" class="modal-title">PDF pronto para envio</h2>
+      <p id="shareReadySummary" class="modal-subtitle">Toque abaixo para abrir o compartilhamento ou baixar o arquivo.</p>
+      <div class="modal-actions-stack">
+        <button id="shareReadyNativeBtn" class="btn btn-primary btn-modal" type="button">
+          <span>Compartilhar PDF</span>
+        </button>
+        <button id="shareReadyDownloadBtn" class="btn btn-secondary btn-modal" type="button">
+          <span>Baixar arquivo PDF</span>
+        </button>
+        <button id="shareReadyCancelBtn" class="btn btn-ghost btn-modal" type="button">
+          <span>Cancelar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily History Modal -->
+  <div id="historyModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-card modal-sheet glass-surface">
+      <div class="modal-header">
+        <div>
+          <h2 id="historyModalTitle" class="modal-title modal-title-left">Histórico do dia</h2>
+          <p id="historyDateSubtitle" class="modal-date-sub">Hoje</p>
+        </div>
+        <button id="closeHistoryBtn" class="modal-close-btn" type="button" aria-label="Fechar histórico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="historyList" class="history-list" role="region" aria-label="Lotes enviados hoje"></div>
+
+      <div class="modal-footer-controls">
+        <div class="counter-reset-row">
+          <div class="counter-info">
+            <span class="counter-info-label">Próximo identificador automático</span>
+            <strong id="counterNextPreview" class="counter-info-value">Lote_01</strong>
+          </div>
+          <button id="resetCounterBtn" class="btn btn-secondary btn-compact" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Zerar contador</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Lightbox Preview Modal -->
+  <div id="previewModal" class="modal-backdrop modal-dark" hidden role="dialog" aria-modal="true" aria-label="Visualizar página">
+    <div class="preview-shell">
+      <div class="preview-top">
+        <span id="previewTitle" class="preview-title">Página 1</span>
+        <button id="previewCloseBtn" class="camera-hud-btn" type="button" aria-label="Fechar visualização">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="preview-stage">
+        <img id="previewImg" class="preview-img" alt="Visualização da página digitalizada">
+      </div>
+      <div class="preview-actions">
+        <button id="previewRotateBtn" class="preview-action-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span>Girar 90°</span>
+        </button>
+        <button id="previewDeleteBtn" class="preview-action-btn preview-action-danger" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          <span>Excluir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discreet Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

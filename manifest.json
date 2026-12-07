@@ -1,0 +1,26 @@
+{
+  "name": "ScanLotes — Digitalização em Lote",
+  "short_name": "ScanLotes",
+  "description": "Digitalização rápida em lotes sequenciais de documentos e geração local de PDF comprimido.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ECEEF1",
+  "theme_color": "#ECEEF1",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
