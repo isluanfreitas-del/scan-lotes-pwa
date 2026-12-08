@@ -123,22 +123,32 @@
       <!-- Active Batch Grid Section -->
       <section id="gridSection" class="grid-section" hidden aria-label="Páginas do lote atual">
         <div class="workspace-toolbar">
-          <div class="quick-add-group">
-            <button id="quickCameraBtn" class="btn btn-primary btn-compact" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
-                <circle cx="12" cy="13" r="3.5"/>
+          <div class="toolbar-actions-row">
+            <div class="quick-add-group">
+              <button id="quickCameraBtn" class="btn btn-primary btn-compact" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/>
+                  <circle cx="12" cy="13" r="3.5"/>
+                </svg>
+                <span>Câmera</span>
+              </button>
+              <label id="quickGalleryBtn" class="btn btn-secondary btn-compact" for="galleryInput" role="button" tabindex="0">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="14" height="14" rx="2.5"/>
+                  <path d="m17 14-3.4-3.4a1.2 1.2 0 0 0-1.7 0L5.5 17"/>
+                  <path d="M17 8h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2"/>
+                </svg>
+                <span>Galeria</span>
+              </label>
+            </div>
+            <button id="clearAllBtn" class="btn btn-danger-soft btn-compact" type="button" aria-label="Limpar tudo ou iniciar próximo lote">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
               </svg>
-              <span>Captura Rápida</span>
+              <span>Limpar tudo</span>
             </button>
-            <label id="quickGalleryBtn" class="btn btn-secondary btn-compact" for="galleryInput" role="button" tabindex="0">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="5" width="14" height="14" rx="2.5"/>
-                <path d="m17 14-3.4-3.4a1.2 1.2 0 0 0-1.7 0L5.5 17"/>
-                <path d="M17 8h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2"/>
-              </svg>
-              <span>Galeria</span>
-            </label>
           </div>
           <p class="reorder-hint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -305,6 +315,39 @@
 
       <div class="camera-done-slot">
         <button id="cameraDoneBtn" class="camera-done-btn" type="button">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear All / Start Next Batch Modal -->
+  <div id="clearBatchModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="clearBatchTitle">
+    <div class="modal-card glass-surface">
+      <div class="modal-icon-badge is-danger" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+      </div>
+      <h2 id="clearBatchTitle" class="modal-title">Limpar lote atual?</h2>
+      <p id="clearBatchSummary" class="modal-subtitle">Lote_01 · 0 páginas</p>
+
+      <div class="modal-actions-stack">
+        <button id="clearAndNextBatchBtn" class="btn btn-primary btn-modal" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span id="clearAndNextBatchLabel">Limpar e Iniciar Próximo Lote</span>
+        </button>
+
+        <button id="clearPagesOnlyBtn" class="btn btn-secondary btn-modal" type="button">
+          <span>Apenas Limpar Páginas</span>
+        </button>
+
+        <button id="cancelClearBatchBtn" class="btn btn-ghost btn-modal" type="button">
+          <span>Cancelar</span>
+        </button>
       </div>
     </div>
   </div>

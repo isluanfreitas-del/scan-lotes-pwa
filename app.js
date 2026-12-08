@@ -1142,6 +1142,7 @@
     heroGalleryBtn: document.getElementById('heroGalleryBtn'),
     quickCameraBtn: document.getElementById('quickCameraBtn'),
     quickGalleryBtn: document.getElementById('quickGalleryBtn'),
+    clearAllBtn: document.getElementById('clearAllBtn'),
     galleryInput: document.getElementById('galleryInput'),
 
     pageCountText: document.getElementById('pageCountText'),
@@ -1157,6 +1158,13 @@
     generateBtnIcon: document.getElementById('generateBtnIcon'),
     generateBtnSpinner: document.getElementById('generateBtnSpinner'),
     generateBtnLabel: document.getElementById('generateBtnLabel'),
+
+    clearBatchModal: document.getElementById('clearBatchModal'),
+    clearBatchSummary: document.getElementById('clearBatchSummary'),
+    clearAndNextBatchBtn: document.getElementById('clearAndNextBatchBtn'),
+    clearAndNextBatchLabel: document.getElementById('clearAndNextBatchLabel'),
+    clearPagesOnlyBtn: document.getElementById('clearPagesOnlyBtn'),
+    cancelClearBatchBtn: document.getElementById('cancelClearBatchBtn'),
 
     postExportModal: document.getElementById('postExportModal'),
     postExportSummary: document.getElementById('postExportSummary'),
@@ -1365,6 +1373,9 @@
     }
 
     els.generatePdfBtn.disabled = count === 0 || state.queueCount > 0 || state.isGeneratingPdf;
+    if (els.clearAllBtn) {
+      els.clearAllBtn.disabled = count === 0 || state.queueCount > 0 || state.isGeneratingPdf;
+    }
     renderCompressionCards();
   }
 
@@ -1697,6 +1708,33 @@
     }
   }
 
+  function openClearBatchModal() {
+    if (state.pages.length === 0 || state.queueCount > 0 || state.isGeneratingPdf) return;
+    const count = state.pages.length;
+    const pagesText = count === 1 ? '1 página será removida.' : `${count} páginas serão removidas.`;
+    const nextBatchName = formatBatchName(state.batchCounter + 1);
+    els.clearBatchSummary.textContent = `${state.batchName} · ${pagesText}`;
+    els.clearAndNextBatchLabel.textContent = `Limpar e Iniciar ${nextBatchName}`;
+    els.clearBatchModal.hidden = false;
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeClearBatchModal() {
+    els.clearBatchModal.hidden = true;
+    document.body.classList.remove('no-scroll');
+  }
+
+  async function handleClearPagesOnly() {
+    await dbClearAllPages();
+    revokeAllThumbUrls();
+    state.pages = [];
+    state.lastExportedPdf = null;
+
+    closeClearBatchModal();
+    renderWorkspace();
+    showToast(`Páginas de ${state.batchName} removidas`);
+  }
+
   function openPostExportModal(exportInfo) {
     const pagesText = exportInfo.pageCount === 1 ? '1 página' : `${exportInfo.pageCount} páginas`;
     els.postExportSummary.textContent = `${exportInfo.filename} · ${pagesText} · ${formatMB(exportInfo.sizeBytes)}`;
@@ -1747,6 +1785,7 @@
     persistBatchMeta();
 
     closePostExportModal();
+    closeClearBatchModal();
     renderBatchHeader();
     renderWorkspace();
     showToast(`Iniciado ${state.batchName}`);
@@ -1926,6 +1965,14 @@
 
     els.generatePdfBtn.addEventListener('click', handleGenerateAndSharePdf);
 
+    els.clearAllBtn.addEventListener('click', openClearBatchModal);
+    els.clearAndNextBatchBtn.addEventListener('click', handleStartNextBatch);
+    els.clearPagesOnlyBtn.addEventListener('click', handleClearPagesOnly);
+    els.cancelClearBatchBtn.addEventListener('click', closeClearBatchModal);
+    els.clearBatchModal.addEventListener('click', (e) => {
+      if (e.target === els.clearBatchModal) closeClearBatchModal();
+    });
+
     els.startNextBatchBtn.addEventListener('click', handleStartNextBatch);
     els.keepCurrentBatchBtn.addEventListener('click', closePostExportModal);
 
@@ -1971,6 +2018,7 @@
       if (e.key !== 'Escape') return;
       if (!els.previewModal.hidden) closePreviewModal();
       else if (!els.historyModal.hidden) closeHistoryModal();
+      else if (!els.clearBatchModal.hidden) closeClearBatchModal();
       else if (!els.shareReadyModal.hidden) closeShareReadyModal();
       else if (!els.postExportModal.hidden) closePostExportModal();
       else if (camera.isOpen) camera.close();

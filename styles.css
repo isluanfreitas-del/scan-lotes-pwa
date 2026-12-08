@@ -371,6 +371,18 @@ label[role="button"] {
   color: var(--ink-secondary);
 }
 
+.btn-danger-soft {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--danger);
+  border-color: rgba(197, 58, 58, 0.22);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.btn-danger-soft:hover:not(:disabled) {
+  background: rgba(255, 245, 245, 0.94);
+  border-color: rgba(197, 58, 58, 0.34);
+}
+
 .btn-hero {
   width: 100%;
   padding: 15px 18px;
@@ -459,10 +471,16 @@ label[role="button"] {
 
 .workspace-toolbar {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolbar-actions-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   flex-wrap: wrap;
-  gap: 10px;
 }
 
 .quick-add-group {
@@ -1200,6 +1218,11 @@ label[role="button"] {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.modal-icon-badge.is-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .modal-icon-badge svg {
